@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{if .Profile}}用户信息{{else}}账号登录{{end}} · CodeBuddy</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+  <header><span class="symbol" aria-hidden="true">&gt;_</span>CodeBuddy</header>
+  <h1>{{if .Profile}}已登录 CodeBuddy{{else}}连接 CodeBuddy 账号{{end}}</h1>
+  <p>{{if .Profile}}已获取访问令牌和用户信息。{{else}}前往 CodeBuddy 完成授权，返回后即可查看你的用户信息。{{end}}</p>
+  {{with .Message}}<p class="error" role="alert">{{.}}</p>{{end}}
+  {{if .Profile}}
+    <p><a href="/console">打开 API 测试台 →</a></p>
+    <section><h2>用户信息</h2><pre>{{.Profile}}</pre></section>
+    <p>会话到期时间（北京时间 UTC+8） · {{.Expiry}}</p>
+    <form method="post" action="/logout"><button type="submit">退出登录 <span aria-hidden="true">→</span></button></form>
+  {{else}}
+    <form method="post" action="/login"><button type="submit">Login CodeBuddy <span aria-hidden="true">→</span></button></form>
+    <details class="login-help"><summary>手机号登录后又回到了登录页？</summary><p>进入手机号登录页时先保持协议未勾选。填好手机号和短信验证码后点击「登录」，等协议提示弹出，再阅读并在同意后勾选，继续登录。</p></details>
+  {{end}}
+</main></html>

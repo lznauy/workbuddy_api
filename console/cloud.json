@@ -1,0 +1,1611 @@
+[
+  {
+    "id": "TC3 DescribeAgentList",
+    "action": "DescribeAgentList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询 Agent 列表",
+    "group": "Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138576)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "返回数量，缺省为 20，最大 100 示例值：20"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系，同一 Filter 内多个 Values 为 OR 关系。新增可取的 Name=MemoryEnabled：取值 true / false（不区分大小写，也接受 1 / 0），缺省不过滤；无法识别的值返回 InvalidParameterValue.InvalidMemoryEnabled，不会静默当作不过滤；false 包含功能上线前创建的存量 Agent"
+        },
+        "SortBy": {
+          "type": "string",
+          "description": "排序字段 示例值：CreatedTime"
+        },
+        "SortDirection": {
+          "type": "string",
+          "description": "排序方向：ASC / DESC 示例值：DESC"
+        }
+      },
+      "required": [],
+      "example": {
+        "Offset": 0,
+        "Limit": 20,
+        "Filters": [
+          {
+            "Name": "AgentName",
+            "Values": [
+              "数据分析"
+            ],
+            "ExactMatch": false
+          }
+        ],
+        "SortBy": "created_at",
+        "SortDirection": "DESC"
+      }
+    },
+    "listField": "AgentSet"
+  },
+  {
+    "id": "TC3 BindExternalAgent",
+    "action": "BindExternalAgent",
+    "method": "POST",
+    "path": "/",
+    "title": "把外部 agent 绑定到某 managed agent",
+    "group": "外部 Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138635)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "TMA managed agent 业务 ID（CloudAgentID） 示例值：736918300000000001"
+        },
+        "A2AAgentId": {
+          "type": "string",
+          "description": "已注册的外部 A2A agent ID 示例值：736918300000000001"
+        },
+        "VersionId": {
+          "type": "string",
+          "description": "版本 ID 示例值：v12"
+        }
+      },
+      "required": [
+        "AgentId",
+        "A2AAgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "A2AAgentId": "a2a-agent-001",
+        "VersionId": "2087791755109965825"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeExternalAgent",
+    "action": "DescribeExternalAgent",
+    "method": "POST",
+    "path": "/",
+    "title": "查询某 managed agent 绑定的单个外部 agent 详情",
+    "group": "外部 Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138634)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "TMA managed agent 业务 ID（CloudAgentID） 示例值：01M2ZBZVRN7BRHN6ZF2N1H4E6B"
+        },
+        "A2AAgentId": {
+          "type": "string",
+          "description": "已绑定的外部 A2A agent ID 示例值：pub_c644b27d2e457ea57f808021077271a8"
+        }
+      },
+      "required": [
+        "AgentId",
+        "A2AAgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "A2AAgentId": "a2a-agent-001"
+      }
+    },
+    "listField": "A2ASkillSet"
+  },
+  {
+    "id": "TC3 DescribeExternalAgentList",
+    "action": "DescribeExternalAgentList",
+    "method": "POST",
+    "path": "/",
+    "title": "列某 managed agent 绑定的外部 agent 列表",
+    "group": "外部 Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138633)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID（必填：绑定状态的归属主体） 示例值：736918300000000001"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "标准过滤条件，支持的 Name：Bound（BOUND=仅已绑定 / UNBOUND=仅未绑定 / ALL=全部，缺省 ALL）"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始，默认 0 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "每页数量，默认 20，最大 200 示例值：20"
+        },
+        "DescribeExternalAgentList": {
+          "type": "string",
+          "description": "外部 Agent 列表查询关键字 示例值：736918300000000001"
+        },
+        "VersionId": {
+          "type": "string",
+          "description": "版本 ID 示例值：v12"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "Filters": [
+          {
+            "Name": "Bound",
+            "Values": [
+              "BOUND"
+            ]
+          }
+        ],
+        "Offset": 0,
+        "Limit": 20
+      }
+    },
+    "listField": "ExternalAgentSet"
+  },
+  {
+    "id": "TC3 UnbindExternalAgent",
+    "action": "UnbindExternalAgent",
+    "method": "POST",
+    "path": "/",
+    "title": "解除外部 agent 与 managed agent 的绑定",
+    "group": "外部 Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138632)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "TMA managed agent 业务 ID 示例值：736918300000000001"
+        },
+        "A2AAgentId": {
+          "type": "string",
+          "description": "已绑定的外部 A2A agent ID 示例值：736918300000000001"
+        },
+        "BindingId": {
+          "type": "string",
+          "description": "绑定记录 ID（自增 ID 字符串） 示例值：bind-k4l5m6"
+        },
+        "VersionId": {
+          "type": "string",
+          "description": "版本 ID 示例值：v12"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "A2AAgentId": "a2a-agent-001",
+        "BindingId": "5001",
+        "VersionId": "2087791755109965825"
+      }
+    }
+  },
+  {
+    "id": "TC3 CreateAgent",
+    "action": "CreateAgent",
+    "method": "POST",
+    "path": "/",
+    "title": "创建 Agent",
+    "group": "Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138579)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentName": {
+          "type": "string",
+          "description": "Agent 名称 示例值：数据分析助手"
+        },
+        "Description": {
+          "type": "string",
+          "description": "Agent 描述 示例值：示例描述：负责每日数据汇总"
+        },
+        "AvatarUrl": {
+          "type": "string",
+          "description": "头像 URL 示例值：https://example.com/avatar/agent-001.png"
+        },
+        "Model": {
+          "type": "string",
+          "description": "模型标识 示例值：hunyuan-turbos-latest"
+        },
+        "Manifest": {
+          "type": "string",
+          "description": "Manifest v2.0 原文（JSON 字符串），作为 default 版本初始内容。ConnectorSet 非空时 Manifest 不可为空，否则返回 InvalidParameter 示例值：{\"version\": \"1.0\", \"entry\": \"main\"}"
+        },
+        "ConnectorSet": {
+          "type": "array",
+          "description": "该 Agent 最终绑定的连接器集合（全量覆盖语义）：缺省 = 不绑定连接器；非空 = 物化为 manifest v2 mcp_servers 网关条目。ConnectorSet 非空时 Manifest 不可为空，否则返回 InvalidParameter"
+        },
+        "AccountId": {
+          "type": "string",
+          "description": "绑定的 OneID 企业账号 ID。非空时必须是当前主账号已在企业授权表（t_managed_agent_enterprise_authorization）中授权的租户，否则返回 UnauthorizedOperation.AccountNotAuthorized。绑定后不可修改。TrimSpace 后长度 1~64 字符 示例值：ent-9f8e7d6c"
+        },
+        "MemoryEnabled": {
+          "type": "boolean",
+          "description": ""
+        }
+      },
+      "required": [
+        "AgentName"
+      ],
+      "example": {
+        "AgentName": "客服助手",
+        "Description": "自动回复客户问题",
+        "AvatarUrl": "https://cos.example.com/avatar.png",
+        "Model": "hunyuan-turbos-latest",
+        "Manifest": "{\"version\":\"2.0\",\"system_prompt\":\"你是数据分析助手，负责汇总运营数据。\"}"
+      }
+    },
+    "listField": "RoutingSet"
+  },
+  {
+    "id": "TC3 DeleteAgent",
+    "action": "DeleteAgent",
+    "method": "POST",
+    "path": "/",
+    "title": "删除 Agent",
+    "group": "Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138578)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：01M2ZBZVRN7BRHN6ZF2N1H4E6B"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeAgent",
+    "action": "DescribeAgent",
+    "method": "POST",
+    "path": "/",
+    "title": "查询 Agent 详情",
+    "group": "Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138577)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：01M07AMA4*JT4BAPDK"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001"
+      }
+    },
+    "listField": "RoutingSet"
+  },
+  {
+    "id": "TC3 ModifyAgent",
+    "action": "ModifyAgent",
+    "method": "POST",
+    "path": "/",
+    "title": "修改 Agent",
+    "group": "Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138575)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：736918300000000001"
+        },
+        "AgentName": {
+          "type": "string",
+          "description": "Agent 名称（可选，仅传递需要更新的字段） 示例值：数据分析助手"
+        },
+        "Description": {
+          "type": "string",
+          "description": "Agent 描述（可选） 示例值：示例描述：负责每日数据汇总"
+        },
+        "AvatarUrl": {
+          "type": "string",
+          "description": "头像 URL（可选） 示例值：https://example.com/avatar/agent-001.png"
+        },
+        "MemoryEnabled": {
+          "type": "boolean",
+          "description": "agent记忆功能开关 示例值：true"
+        },
+        "MemoryEvolutionEnabled": {
+          "type": "boolean",
+          "description": "agent记忆进化开关 示例值：true"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "AgentName": "客服助手v2",
+        "Description": "自动回复客户问题，支持工单转接",
+        "AvatarUrl": "https://cos.example.com/avatar-v2.png"
+      }
+    },
+    "listField": "RoutingSet"
+  },
+  {
+    "id": "TC3 ModifyAgentRouting",
+    "action": "ModifyAgentRouting",
+    "method": "POST",
+    "path": "/",
+    "title": "修改 Agent 路由",
+    "group": "Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138573)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：736918300000000001"
+        },
+        "RoutingSet": {
+          "type": "array",
+          "description": "路由配置，覆盖式写入（与出参 AgentInfo.RoutingSet 命名对齐）"
+        }
+      },
+      "required": [
+        "AgentId",
+        "RoutingSet"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "RoutingSet": [
+          {
+            "VersionId": "2087791755109965825",
+            "Weight": 0.8
+          },
+          {
+            "VersionId": "2087791755109965826",
+            "Weight": 0.2
+          }
+        ]
+      }
+    },
+    "listField": "RoutingSet"
+  },
+  {
+    "id": "TC3 ModifyAgentA2AConfig",
+    "action": "ModifyAgentA2AConfig",
+    "method": "POST",
+    "path": "/",
+    "title": "修改 Agent A2A 配置",
+    "group": "Agent 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138574)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：736918300000000001"
+        },
+        "A2AEnabled": {
+          "type": "boolean",
+          "description": "Agent 级唯一 A2A 开关 示例值：true"
+        },
+        "A2ASkillSet": {
+          "type": "array",
+          "description": "A2A 技能集合（原 A2ASkills）"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "A2AEnabled": true,
+        "A2ASkillSet": [
+          {
+            "A2ASkillId": "faq",
+            "Name": "常见问答",
+            "Description": "客户常见问题解答"
+          }
+        ]
+      }
+    },
+    "listField": "RoutingSet"
+  },
+  {
+    "id": "TC3 CreateAgentSession",
+    "action": "CreateAgentSession",
+    "method": "POST",
+    "path": "/",
+    "title": "创建 Agent 会话",
+    "group": "对话记录",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138630)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：01M2YYX05YE46QG88E1SEPMZ9J"
+        },
+        "VersionId": {
+          "type": "string",
+          "description": "指定版本 ID（可选）。非空且合法时固定使用该版本，跳过 routing_config 权重挑选；指定版本需归属同一 Agent 且未被废弃 示例值：2101589342229893121"
+        },
+        "MetricEntry": {
+          "type": "string",
+          "description": "会话创建来源，仅用于监控统计，不参与鉴权。page 表示页面端，adk 表示 ADK/API；不传或无法识别时统计为 unknown。 示例值：page"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "VersionId": "2087791755109965825"
+      }
+    },
+    "listField": "EndpointSet"
+  },
+  {
+    "id": "TC3 MigrateAgentSession",
+    "action": "MigrateAgentSession",
+    "method": "POST",
+    "path": "/",
+    "title": "迁移 Agent 会话",
+    "group": "对话记录",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138626)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "SessionId": {
+          "type": "string",
+          "description": "待迁移的会话 ID（必填） 示例值：2101973232405491712"
+        },
+        "AgentId": {
+          "type": "string",
+          "description": "目标 Agent 业务 ID（必填），必须与 Session 原 Agent 相同 示例值：01M2YYX05YE46QG88E1SEPMZ9J"
+        },
+        "TargetVersionId": {
+          "type": "string",
+          "description": "目标版本 ID（必填，字符串形式）。需归属同一 Agent 且未被废弃 示例值：2101589342229893121"
+        }
+      },
+      "required": [
+        "SessionId",
+        "AgentId",
+        "TargetVersionId"
+      ],
+      "example": {
+        "SessionId": "sess-9f3c1a2b7d4e",
+        "AgentId": "736918300000000001",
+        "TargetVersionId": "2087791755109965825"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeAgentSession",
+    "action": "DescribeAgentSession",
+    "method": "POST",
+    "path": "/",
+    "title": "查询 Agent 会话详情",
+    "group": "对话记录",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138629)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "SessionId": {
+          "type": "string",
+          "description": "会话 ID 示例值：sess_a1b2c3d4"
+        }
+      },
+      "required": [
+        "SessionId"
+      ],
+      "example": {
+        "SessionId": "sess-9f3c1a2b7d4e"
+      }
+    },
+    "listField": "EndpointSet"
+  },
+  {
+    "id": "TC3 DescribeAgentSessionList",
+    "action": "DescribeAgentSessionList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询 Agent 会话列表",
+    "group": "对话记录",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138628)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "返回数量，缺省为 20，最大 100 示例值：20"
+        },
+        "SortBy": {
+          "type": "string",
+          "description": "排序字段 示例值：CreatedTime"
+        },
+        "SortDirection": {
+          "type": "string",
+          "description": "排序方向：ASC / DESC 示例值：DESC"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系，同一 Filter 内多个 Values 为 OR 关系"
+        }
+      },
+      "required": [],
+      "example": {
+        "Offset": 0,
+        "Limit": 20,
+        "Filters": [
+          {
+            "Name": "AgentId",
+            "Values": [
+              "736918300000000001"
+            ]
+          }
+        ]
+      }
+    },
+    "listField": "SessionSet"
+  },
+  {
+    "id": "TC3 DescribeMessageEventList",
+    "action": "DescribeMessageEventList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询消息事件列表",
+    "group": "对话记录",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138627)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "SessionId": {
+          "type": "string",
+          "description": "Session ID 示例值：2101867800935825408"
+        },
+        "AgentId": {
+          "type": "string",
+          "description": "Agent ID 示例值：01M2SAF5W26NZRCPPT3P75YK0Y"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "返回数量，默认 100，最大 100 示例值：20"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系，同一 Filter 内多个 Values 为 OR 关系"
+        },
+        "SubAgentId": {
+          "type": "string",
+          "description": ""
+        }
+      },
+      "required": [
+        "SessionId",
+        "AgentId"
+      ],
+      "example": {
+        "SessionId": "sess-9f3c1a2b7d4e",
+        "AgentId": "736918300000000001",
+        "Offset": 0,
+        "Limit": 100
+      }
+    },
+    "listField": "MessageEventSet"
+  },
+  {
+    "id": "TC3 CreateAgentVersion",
+    "action": "CreateAgentVersion",
+    "method": "POST",
+    "path": "/",
+    "title": "创建 Agent 版本",
+    "group": "版本管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138571)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：01M2YYX05YE46QG88E1SEPMZ9J"
+        },
+        "Manifest": {
+          "type": "string",
+          "description": "Manifest v2.0 精简 manifest 原文（JSON 对象序列化后的字符串） 示例值：{\"id\":\"01M30YW815BNECBMPQ5Z3Z7V9Q\",\"metadata\":{\"agentName\":\"py-e2e-1789960003182\",\"model\":\"deepseek-v4-pro\"},\"system_prompt\":\"你是一个测试助手，请用一个词回答问题。\",\"version\":\"2.0\"}"
+        },
+        "Model": {
+          "type": "string",
+          "description": "模型标识 示例值：glm-5.2"
+        },
+        "Description": {
+          "type": "string",
+          "description": "版本变更说明 示例值：测试版本"
+        },
+        "SandboxTemplateId": {
+          "type": "string",
+          "description": "沙箱模板 ID。可选；传入时模板须属于当前企业且可用（未删除、状态正常），绑定到新建的 test/prod 版本。 示例值：test1"
+        }
+      },
+      "required": [
+        "AgentId",
+        "Manifest"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "Model": "hunyuan-turbos-latest",
+        "Description": "接入数据查询技能",
+        "Manifest": "{\"version\":\"2.0\",\"system_prompt\":\"你是数据分析助手，负责汇总运营数据。\"}"
+      }
+    }
+  },
+  {
+    "id": "TC3 CreateAgentVersionFromSource",
+    "action": "CreateAgentVersionFromSource",
+    "method": "POST",
+    "path": "/",
+    "title": "基于源版本创建 Agent 版本",
+    "group": "版本管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138570)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：01M2YYX05YE46QG88E1SEPMZ9J"
+        },
+        "SourceVersionId": {
+          "type": "string",
+          "description": "源版本 ID，同 Agent 下未 DISABLED 的任意版本 示例值：2101589342229893121"
+        },
+        "Model": {
+          "type": "string",
+          "description": "可选，覆盖源版本的 Model 示例值：glm-5.2"
+        },
+        "Description": {
+          "type": "string",
+          "description": "可选，覆盖源版本的 Description 示例值：测试版本"
+        },
+        "Manifest": {
+          "type": "string",
+          "description": "可选，完整 v2.0 manifest JSON 字符串；传入则整体覆盖源版本 manifest 示例值：{\"id\":\"01M30YW815BNECBMPQ5Z3Z7V9Q\",\"metadata\":{\"agentName\":\"py-e2e-1789960003182\",\"model\":\"deepseek-v4-pro\"},\"system_prompt\":\"你是一个测试助手，请用一个词回答问题。\",\"version\":\"2.0\"}"
+        },
+        "SandboxTemplateId": {
+          "type": "string",
+          "description": "沙箱模板 ID。可选，patch 语义：null 沿用源版本绑定的模板；空串解绑（恢复系统默认模板）；非空时模板须属于当前企业且可用（未删除、状态正常）。 示例值：test1"
+        }
+      },
+      "required": [
+        "AgentId",
+        "SourceVersionId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "SourceVersionId": "2087791755109965825",
+        "Model": "hunyuan-turbos-latest",
+        "Description": "在 prod-3 基础上调整系统提示词"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeAgentVersion",
+    "action": "DescribeAgentVersion",
+    "method": "POST",
+    "path": "/",
+    "title": "查询 Agent 版本详情",
+    "group": "版本管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138569)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：01M2YYX05YE46QG88E1SEPMZ9J"
+        },
+        "VersionId": {
+          "type": "string",
+          "description": "版本 ID 示例值：2101589342229893121"
+        }
+      },
+      "required": [
+        "AgentId",
+        "VersionId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "VersionId": "2087791755109965825"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeAgentVersionList",
+    "action": "DescribeAgentVersionList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询 Agent 版本列表",
+    "group": "版本管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138592)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：01M2YYX05YE46QG88E1SEPMZ9J"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "返回数量，缺省为 20，最大 100 示例值：20"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系，同一 Filter 内多个 Values 为 OR 关系"
+        }
+      },
+      "required": [
+        "AgentId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "Offset": 0,
+        "Limit": 20,
+        "Filters": [
+          {
+            "Name": "VersionType",
+            "Values": [
+              "PROD"
+            ]
+          }
+        ]
+      }
+    },
+    "listField": "AgentVersionSet"
+  },
+  {
+    "id": "TC3 ModifyAgentVersion",
+    "action": "ModifyAgentVersion",
+    "method": "POST",
+    "path": "/",
+    "title": "修改 Agent 版本",
+    "group": "版本管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138622)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "AgentId": {
+          "type": "string",
+          "description": "Agent 业务 ID 示例值：736918300000000001"
+        },
+        "VersionId": {
+          "type": "string",
+          "description": "版本 ID（仅 default 或 test 版本可原地更新，prod 拒绝） 示例值：v12"
+        },
+        "Manifest": {
+          "type": "string",
+          "description": "Manifest v2.0 原文（可选；Manifest / Model / Description / SandboxTemplateId / ConnectorSet 五个可选字段至少提供一个） 示例值：{\"version\": \"1.0\", \"entry\": \"main\"}"
+        },
+        "Model": {
+          "type": "string",
+          "description": "模型标识（可选） 示例值：hunyuan-turbos-latest"
+        },
+        "Description": {
+          "type": "string",
+          "description": "版本变更说明（可选） 示例值：示例描述：负责每日数据汇总"
+        },
+        "SandboxTemplateId": {
+          "type": "string",
+          "description": "沙箱模板 ID。可选，patch 语义：null 不修改；空串解绑（恢复系统默认模板）；非空时模板须属于当前企业且可用（未删除、状态正常）。 示例值：tpl-m1n2o3"
+        },
+        "ConnectorSet": {
+          "type": "array",
+          "description": "该版本最终绑定的连接器集合（全量覆盖语义）：缺省 = 本次不改动连接器绑定；空数组 = 解绑全部连接器；非空 = 物化为 manifest v2 mcp_servers 网关条目，manifest 中不在本集合内的连接器条目会被移除（解绑在服务端闭环，无需调用方改写 Manifest）"
+        }
+      },
+      "required": [
+        "AgentId",
+        "VersionId"
+      ],
+      "example": {
+        "AgentId": "736918300000000001",
+        "VersionId": "2087791755109965827",
+        "Model": "hunyuan-turbos-latest",
+        "Description": "调整系统提示词，收紧回答范围"
+      }
+    }
+  },
+  {
+    "id": "TC3 CreateScheduledTask",
+    "action": "CreateScheduledTask",
+    "method": "POST",
+    "path": "/",
+    "title": "创建自动化任务",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140484)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "TaskName": {
+          "type": "string",
+          "description": "任务名称 示例值：测试任务"
+        },
+        "AgentConfig": {
+          "type": "object",
+          "description": "任务关联的 Agent 配置"
+        },
+        "CronExpr": {
+          "type": "string",
+          "description": "Cron 表达式 示例值：0 00 09 * * *"
+        },
+        "Description": {
+          "type": "string",
+          "description": "任务描述 示例值：用于测试验证的任务"
+        },
+        "FrequencyType": {
+          "type": "string",
+          "description": "调度类型：CRON（按 Cron 周期执行，默认）或 ONCE（单次执行） 示例值：CRON"
+        },
+        "EffectiveStart": {
+          "type": "string",
+          "description": "生效日期开始时间（YYYY-MM-DD 格式），可选，不传时不限制开始时间 示例值：2026-11-02"
+        },
+        "EffectiveEnd": {
+          "type": "string",
+          "description": "生效日期结束时间（YYYY-MM-DD 格式），可选，不传时不限制结束时间 示例值：2026-11-07"
+        },
+        "DeliveryTargetSet": {
+          "type": "array",
+          "description": "投递目标集合（BOT_CHANNEL / WEBHOOK 可并存）"
+        }
+      },
+      "required": [
+        "TaskName",
+        "AgentConfig",
+        "CronExpr"
+      ],
+      "example": {
+        "TaskName": "每日晨报",
+        "Description": "工作日报",
+        "AgentConfig": {
+          "Prompt": "总结昨天的项目进展",
+          "AgentId": "ag-xxx"
+        },
+        "FrequencyType": "CRON",
+        "CronExpr": "0 0 9 * * *",
+        "DeliveryTargetSet": [
+          {
+            "Type": "BOT_CHANNEL",
+            "Enabled": true,
+            "Options": {
+              "ChannelType": "QQ",
+              "ChannelId": "1905263717",
+              "RecipientIdSet": [
+                "oc_xxx"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC3 DeleteScheduledTask",
+    "action": "DeleteScheduledTask",
+    "method": "POST",
+    "path": "/",
+    "title": "删除自动化任务",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140483)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "TaskId": {
+          "type": "string",
+          "description": "任务 ID 示例值：2117229891349585920"
+        }
+      },
+      "required": [
+        "TaskId"
+      ],
+      "example": {
+        "TaskId": 0
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeScheduledTask",
+    "action": "DescribeScheduledTask",
+    "method": "POST",
+    "path": "/",
+    "title": "查询自动化任务详情",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140482)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "TaskId": {
+          "type": "string",
+          "description": "任务 ID 示例值：2114705373313343488"
+        }
+      },
+      "required": [
+        "TaskId"
+      ],
+      "example": {
+        "TaskId": 1001
+      }
+    },
+    "listField": "DeliveryTargetSet"
+  },
+  {
+    "id": "TC3 DescribeScheduledTaskList",
+    "action": "DescribeScheduledTaskList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询自动化任务列表",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140481)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "返回数量，缺省为 20，最大 100 示例值：20"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系，同一 Filter 内多个 Values 为 OR 关系。支持的 Filter.Name：TaskName（模糊）、Status（精确 0/1）、AgentId（精确）"
+        }
+      },
+      "required": [],
+      "example": {
+        "Offset": 0,
+        "Limit": 0,
+        "Filters": [
+          {
+            "Name": "",
+            "Values": [
+              ""
+            ],
+            "ExactMatch": false
+          }
+        ]
+      }
+    },
+    "listField": "ScheduledTaskSet"
+  },
+  {
+    "id": "TC3 DescribeScheduledTaskLog",
+    "action": "DescribeScheduledTaskLog",
+    "method": "POST",
+    "path": "/",
+    "title": "查询自动化任务执行日志详情",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140480)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "TaskId": {
+          "type": "string",
+          "description": "任务 ID 示例值：2117224391753601024"
+        },
+        "LogId": {
+          "type": "string",
+          "description": "执行日志 ID 示例值：2117226823644610560"
+        }
+      },
+      "required": [
+        "TaskId",
+        "LogId"
+      ],
+      "example": {
+        "TaskId": "736918400000000001",
+        "LogId": "736919300000000001"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeScheduledTaskLogList",
+    "action": "DescribeScheduledTaskLogList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询自动化任务执行日志列表",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140479)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "TaskId": {
+          "type": "string",
+          "description": "任务 ID 示例值：2114705373313343488"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "返回数量，缺省为 20，最大 100 示例值：20"
+        },
+        "WithStats": {
+          "type": "boolean",
+          "description": "是否返回聚合统计（Stats） 示例值：true"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系，同一 Filter 内多个 Values 为 OR 关系"
+        }
+      },
+      "required": [
+        "TaskId"
+      ],
+      "example": {
+        "TaskId": 0,
+        "Offset": 0,
+        "Limit": 0,
+        "WithStats": false,
+        "Filters": []
+      }
+    },
+    "listField": "ScheduledTaskLogSet"
+  },
+  {
+    "id": "TC3 ModifyScheduledTask",
+    "action": "ModifyScheduledTask",
+    "method": "POST",
+    "path": "/",
+    "title": "修改自动化任务",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140478)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "TaskId": {
+          "type": "string",
+          "description": "任务 ID 示例值：2117224391753601024"
+        },
+        "TaskName": {
+          "type": "string",
+          "description": "任务名称 示例值：测试任务"
+        },
+        "Description": {
+          "type": "string",
+          "description": "任务描述 示例值：用于测试验证的任务"
+        },
+        "AgentConfig": {
+          "type": "object",
+          "description": "任务关联的 Agent 配置"
+        },
+        "CronExpr": {
+          "type": "string",
+          "description": "Cron 表达式 示例值：0 00 09 * * *"
+        },
+        "Status": {
+          "type": "string",
+          "description": "任务状态：ACTIVE（启用）/ PAUSED（暂停）/ DISABLED（停用） 示例值：ACTIVE"
+        },
+        "EffectiveStart": {
+          "type": "string",
+          "description": "生效日期开始时间（YYYY-MM-DD 格式），传空串清除，不传保持原值 示例值：2026-11-02"
+        },
+        "EffectiveEnd": {
+          "type": "string",
+          "description": "生效日期结束时间（YYYY-MM-DD 格式），传空串清除，不传保持原值 示例值：2026-11-07"
+        },
+        "DeliveryTargetSet": {
+          "type": "array",
+          "description": "投递目标集合（部分更新时整体替换）"
+        }
+      },
+      "required": [
+        "TaskId"
+      ],
+      "example": {
+        "TaskId": 1001,
+        "TaskName": "每日晨报v2",
+        "DeliveryTargetSet": [
+          {
+            "Type": "BOT_CHANNEL",
+            "Enabled": true,
+            "Options": {
+              "ChannelType": "QQ",
+              "ChannelId": "1905263717",
+              "RecipientIdSet": [
+                "oc_xxx",
+                "oc_yyy"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "TC3 TriggerScheduledTask",
+    "action": "TriggerScheduledTask",
+    "method": "POST",
+    "path": "/",
+    "title": "手动触发自动化任务",
+    "group": "自动化任务",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140477)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "TaskId": {
+          "type": "string",
+          "description": "任务 ID 示例值：2117224391753601024"
+        },
+        "OverridePrompt": {
+          "type": "string",
+          "description": "覆盖 Prompt，为空则使用任务原 Prompt 示例值：明天天气"
+        }
+      },
+      "required": [
+        "TaskId"
+      ],
+      "example": {
+        "TaskId": 0,
+        "OverridePrompt": ""
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeSkillList",
+    "action": "DescribeSkillList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询技能列表",
+    "group": "Skill 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138637)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "Source": {
+          "type": "string",
+          "description": "技能来源，必填：BUILTIN（内置）/ CUSTOM（自建）/ AUTHORIZED（企业授权）。数据通路判别，非筛选条件 示例值：authorized"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "标准过滤条件：SkillId（精确，多值 OR ≤100，携带即按 ID 批量查询）/ Keyword（模糊）/ PublishStatus（DRAFT/PUBLISHED/ALL）/ Status（ENABLED/DISABLED/ALL）"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，默认 0（按 ID 批量查询时忽略） 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "每页数量，默认 20，最大 200（按 ID 批量查询时忽略） 示例值：20"
+        },
+        "AccountId": {
+          "type": "string",
+          "description": "授权方企业账号标识；仅 Source=AUTHORIZED 时生效。不传则由后端用 Uin 推导全部已授权范围；未携带 SkillId 的分页查询必传 示例值：ent-9f8e7d6c"
+        },
+        "AgentId": {
+          "type": "string",
+          "description": "仅 Source=AUTHORIZED 时生效。Agent 绑定了 OneID 租户时，授权集合强制收窄到绑定租户；显式传入的 AccountId 必须等于绑定值，否则请求被拒绝。绑定 Agent 的分页查询可不传 AccountId（服务端按绑定值收窄到单一授权方） 示例值：736918300000000001"
+        }
+      },
+      "required": [
+        "Source"
+      ],
+      "example": {
+        "Source": "CUSTOM",
+        "Offset": 0,
+        "Limit": 20,
+        "Filters": [
+          {
+            "Name": "Keyword",
+            "Values": [
+              "代码"
+            ]
+          }
+        ]
+      }
+    },
+    "listField": "SkillSet"
+  },
+  {
+    "id": "TC3 DescribeBuiltinModelList",
+    "action": "DescribeBuiltinModelList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询内置模型列表",
+    "group": "模型管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138624)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "返回数量，缺省为 20，最大 100 示例值：20"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系，同一 Filter 内多个 Values 为 OR 关系"
+        },
+        "AccountId": {
+          "type": "string",
+          "description": "OneID 企业账号 ID，可选。传入时拉取该账号对应企业的模型（要求当前主账号 UIN 已授权该账号），不传时使用服务配置的企业 ID 示例值：ent-9f8e7d6c"
+        }
+      },
+      "required": [],
+      "example": {
+        "Offset": 0,
+        "Limit": 20,
+        "Filters": [
+          {
+            "Name": "Status",
+            "Values": [
+              "ENABLED"
+            ],
+            "ExactMatch": true
+          }
+        ]
+      }
+    },
+    "listField": "BuiltinModelSet"
+  },
+  {
+    "id": "TC3 DescribeExpertList",
+    "action": "DescribeExpertList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询专家列表",
+    "group": "Expert 管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138639)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "Source": {
+          "type": "string",
+          "description": "专家来源，必填：BUILTIN（内置）/ CUSTOM（自建） 示例值：BUILTIN"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "标准过滤条件：ExpertId（精确，多值 OR，携带即按 ID 批量查询，忽略分页）/ Keyword（模糊）/ PublishStatus（DRAFT、PUBLISHED、ALL，仅 CUSTOM）/ ExpertType（AGENT 普通专家、TEAM 专家团）。ExpertType 只允许一个过滤条件且 Values 必须仅含一个值，不传则不增加形态过滤；可与 ExpertId 组合取交集，分页总数 TotalCount 为过滤后的匹配数。专家选择列表建议传 {\"Name\":\"ExpertType\",\"Values\":[\"AGENT\"]}。CAPI 的 CUSTOM 目录仅有普通专家，按 TEAM 过滤返回空集。"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始，默认 0（按 ID 批量查询时忽略） 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "每页数量，默认 20，最大 200（按 ID 批量查询时忽略） 示例值：20"
+        }
+      },
+      "required": [
+        "Source"
+      ],
+      "example": {
+        "Source": "CUSTOM",
+        "Offset": 0,
+        "Limit": 20,
+        "Filters": [
+          {
+            "Name": "Keyword",
+            "Values": [
+              "数据库"
+            ]
+          }
+        ]
+      }
+    },
+    "listField": "ExpertSet"
+  },
+  {
+    "id": "TC3 DescribeConnectorList",
+    "action": "DescribeConnectorList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询连接器列表",
+    "group": "连接器管理",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138621)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "Filters": {
+          "type": "array",
+          "description": "过滤条件数组，多个 Filter 之间为 AND 关系。支持 Name：Name（名称模糊匹配）/ Status（ACTIVE / DISABLED）/ Source（ENTERPRISE_AGENT / ASSISTANT）"
+        },
+        "PageNumber": {
+          "type": "integer",
+          "description": "已废弃：服务端不再读取，请使用 Offset/Limit。字段保留仅为过渡兼容，后续下线 示例值：1"
+        },
+        "PageSize": {
+          "type": "integer",
+          "description": "已废弃：服务端不再读取，请使用 Offset/Limit。字段保留仅为过渡兼容，后续下线 示例值：20"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，0 基准，缺省 0（标准 CAPI 分页参数） 示例值：0"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "每页数量，取值 1-100，缺省 20（标准 CAPI 分页参数） 示例值：20"
+        }
+      },
+      "required": [],
+      "example": {
+        "Offset": 0,
+        "Limit": 20,
+        "Filters": [
+          {
+            "Name": "Name",
+            "Values": [
+              "notion"
+            ]
+          }
+        ]
+      }
+    },
+    "listField": "ConnectorSet"
+  },
+  {
+    "id": "TC3 DescribeUserAccessToken",
+    "action": "DescribeUserAccessToken",
+    "method": "POST",
+    "path": "/",
+    "title": "查询用户级访问凭证",
+    "group": "访问凭证",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/138826)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "example": {}
+    }
+  },
+  {
+    "id": "TC3 DeleteSessionArtifactList",
+    "action": "DeleteSessionArtifactList",
+    "method": "POST",
+    "path": "/",
+    "title": "删除会话物料",
+    "group": "会话物料",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140523)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "SessionId": {
+          "type": "string",
+          "description": "会话ID"
+        },
+        "ArtifactIds": {
+          "type": "array",
+          "description": "需要删除的物料ID集合"
+        }
+      },
+      "required": [],
+      "example": {
+        "SessionId": "2115095472771747840"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeSessionArtifactDownloadUrl",
+    "action": "DescribeSessionArtifactDownloadUrl",
+    "method": "POST",
+    "path": "/",
+    "title": "获取下载链接",
+    "group": "会话物料",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140522)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "ArtifactId": {
+          "type": "string",
+          "description": "物料ID"
+        },
+        "ExpiredSeconds": {
+          "type": "integer",
+          "description": "产物过期时间单位：s"
+        }
+      },
+      "required": [
+        "ArtifactId"
+      ],
+      "example": {
+        "ArtifactId": "01a17de6-3743-7e3b-96fa-e4c7505b8b37"
+      }
+    }
+  },
+  {
+    "id": "TC3 DescribeSessionArtifactList",
+    "action": "DescribeSessionArtifactList",
+    "method": "POST",
+    "path": "/",
+    "title": "查询会话物料",
+    "group": "会话物料",
+    "description": "[腾讯云接口文档](https://cloud.tencent.com/document/api/1831/140521)",
+    "params": [],
+    "required": true,
+    "mime": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "SessionId": {
+          "type": "string",
+          "description": "会话ID"
+        },
+        "Offset": {
+          "type": "integer",
+          "description": "偏移量，从 0 开始，默认 0（按 ID 批量查询时忽略）"
+        },
+        "Limit": {
+          "type": "integer",
+          "description": "每页数量，默认 20，最大 200（按 ID 批量查询时忽略）"
+        },
+        "Filters": {
+          "type": "array",
+          "description": "标准过滤条件：ArtifactId（精确，多值 OR，携带即按 ID 批量查询，忽略分页）/ Keyword（模糊）"
+        }
+      },
+      "required": [],
+      "example": {
+        "SessionId": "2115095472771747840",
+        "Offset": 1
+      }
+    },
+    "listField": "ArtifactSet"
+  }
+]

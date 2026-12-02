@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.sessions/
+*.har
+*.har.gz
+*.log
+/workbuddy

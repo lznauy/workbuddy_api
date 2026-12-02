@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API 测试台 · CodeBuddy</title><link rel="stylesheet" href="/console/style.css">
+<script type="module" src="/console/app.js"></script></head><body>
+<header><div class="brand"><b class="terminal-mark" aria-hidden="true">&gt;_</b><strong>CodeBuddy</strong><span class="product">API 测试台</span></div><a href="/">返回账号 ↗</a></header>
+<div class="api-tabs" role="tablist" aria-label="API 产品">
+  <button type="button" role="tab" id="enterprise-tab" data-family="enterprise" aria-controls="api-panel" aria-selected="true">CodeBuddy 企业管理</button>
+  <button type="button" role="tab" id="managed-tab" data-family="managed" aria-controls="api-panel" aria-selected="false" tabindex="-1">WorkBuddy Managed Agents</button>
+  <button type="button" role="tab" id="cloud-tab" data-family="cloud" aria-controls="api-panel" aria-selected="false" tabindex="-1">腾讯云 API 3.0</button>
+</div>
+<div class="layout" id="api-panel" role="tabpanel" aria-labelledby="enterprise-tab">
+<aside>
+  <details open id="directory"><summary>接口目录 <span id="count"></span></summary>
+  <div class="search"><input id="search" type="search" aria-label="搜索接口名称、路径或分类" placeholder="搜索名称、路径或分类"><kbd>/</kbd></div>
+  <label class="favorites-filter"><input id="only-favorites" type="checkbox">只看收藏 <span id="favorite-count">0</span></label>
+  <nav id="nav" aria-label="接口列表"></nav>
+  <button id="reset-filters" type="button" class="secondary" hidden>清除筛选</button></details>
+</aside>
+<main>
+  <section id="session-notice" hidden aria-labelledby="session-heading" class="surface">
+    <h2 id="session-heading">登录已过期</h2>
+    <p>当前表单已保留。请在新标签页登录，完成后回到这里继续测试。</p>
+    <a href="/" target="_blank" rel="noopener">打开登录页 ↗</a>
+    <button type="button" class="secondary" id="check-session">检查登录状态</button>
+    <small role="status" id="session-status"></small>
+  </section>
+  <details id="config-panel" class="surface" open><summary>公共配置 <small id="config-label"></small></summary>
+    <form id="settings" autocomplete="off">
+      <label>使用凭证<select name="credentialId" id="credential-picker"></select></label>
+      <div class="fields"><label><span class="field-caption">凭证名称</span><input name="label" placeholder="例如：个人账号、测试应用" required></label>
+      <label><span class="field-caption">企业 ID（enterpriseId）</span><input name="enterpriseId" required spellcheck="false"></label>
+      <label><span class="field-caption">API Key</span><input type="password" name="key" placeholder="pt_… 或 ck_…" spellcheck="false"></label></div>
+      <button type="submit" class="secondary">保存公共配置</button> <small id="settings-status" role="status"></small>
+    </form>
+  </details>
+  <details id="cloud-panel" class="surface" hidden><summary>腾讯云凭证 <small id="cloud-label"></small></summary>
+    <form id="cloud-settings" autocomplete="off">
+      <label>使用凭证<select name="credentialId"></select></label>
+      <div class="fields" id="cloud-fields">
+        <label><span class="field-caption">凭证名称</span><input name="label" required placeholder="例如：开发环境"></label>
+        <label><span class="field-caption">SecretId</span><input name="secretId" required spellcheck="false"></label>
+        <label><span class="field-caption">SecretKey</span><input type="password" name="secretKey" required></label>
+        <label class="cloud-token">临时凭证 Token<input type="password" name="token" aria-describedby="cloud-token-hint"><small id="cloud-token-hint">使用临时密钥时必填，长期密钥留空。</small></label>
+      </div>
+      <div class="cloud-actions"><button type="submit">保存并使用</button><small id="cloud-status" role="status"></small></div>
+    </form>
+  </details>
+  <section class="operation"><div id="group"></div><div class="operation-heading"><h1 id="title">正在加载接口…</h1><button type="button" class="secondary" id="favorite" aria-label="收藏当前接口" aria-pressed="false" disabled>☆ 收藏</button></div>
+    <div class="route"><b id="method"></b><code id="path"></code></div>
+    <details><summary>接口说明</summary><div id="description" class="api-doc"></div></details>
+  </section>
+  <div class="workspace">
+    <form id="form" class="surface panel" method="post" enctype="multipart/form-data" autocomplete="off">
+      <div class="panel-head"><h2>请求参数</h2></div><div id="params"></div>
+      <div class="actions"><button type="submit" data-mode="send">发送请求</button><button type="submit" class="secondary" data-mode="curl">生成 cURL</button></div>
+    </form>
+    <section id="result" class="surface panel" aria-label="请求结果">
+      <div class="panel-head"><div class="switcher" role="group" aria-label="查看输出">
+        <button id="response-tab" type="button" aria-pressed="true">响应</button><button id="curl-tab" type="button" aria-pressed="false">cURL</button>
+      </div><div class="result-actions"><button type="button" class="secondary" id="edit-request" hidden>返回请求</button><button type="button" class="secondary" id="copy" hidden>复制</button></div></div>
+      <p id="status" role="status">等待发送请求</p>
+      <div id="page-controls" hidden role="group" aria-label="列表分页">
+        <span id="page-summary"></span><span class="step-buttons"><button type="button" class="secondary" id="page-back">上一页</button>
+        <button type="button" class="secondary" id="page-forward">下一页</button></span>
+      </div>
+      <div id="list-views" role="group" aria-label="列表显示方式" hidden>
+        <button type="button" class="secondary" id="view-json" aria-pressed="true">JSON</button>
+        <button type="button" class="secondary" id="view-table" aria-pressed="false">表格</button>
+      </div>
+      <div id="response-table" role="region" tabindex="0" aria-label="本页列表记录" hidden></div>
+      <div id="response-find" hidden>
+        <input id="find-term" type="search" aria-label="在响应中查找" placeholder="在响应中查找字段或值" autocomplete="off" spellcheck="false">
+        <span id="find-count" role="status"></span>
+        <span class="step-buttons"><button type="button" class="secondary" id="find-prev" aria-label="上一个匹配项" title="上一个（Shift + Enter）">上一处</button>
+        <button type="button" class="secondary" id="find-next" aria-label="下一个匹配项" title="下一个（Enter）">下一处</button></span>
+      </div>
+      <pre id="output" tabindex="0" aria-label="输出内容" hidden></pre>
+    </section>
+  </div>
+</main></div></body></html>

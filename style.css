@@ -1,0 +1,18 @@
+:root { font: 16px/1.6 "Inter", system-ui, sans-serif; color: #302b24; background: #f8f6f1; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+main { width: min(100%, 480px); background: white; border: 1px solid #e1dbd1; border-radius: 20px; padding: clamp(24px, 6vw, 48px); box-shadow: 0 16px 48px #46371e0d; }
+header { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.03em; }
+.symbol { background: #8a450b; color: #fff3dd; padding: 2px 7px 4px; border-radius: 7px; font-family: monospace; }
+h1 { font-size: clamp(25px, 5vw, 32px); line-height: 1.25; letter-spacing: -.04em; margin: 36px 0 12px; }
+h2 { font-size: .9rem; margin-bottom: 8px; }
+p { color: #6a6257; margin: 0 0 24px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; padding: 16px; border-radius: 8px; background: #f4efe5; }
+button { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 9px; padding: 13px 18px; background: #8a450b; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #733908; }
+button:focus-visible { outline: 3px solid #aa590e; outline-offset: 4px; }
+.error { color: #8b352c; background: #fff1ed; padding: 12px; border-radius: 8px; }
+
+.login-help { margin-top: 16px; color: #635b50; font-size: 14px; }
+.login-help summary { cursor: pointer; }
+.login-help p { margin: 8px 0 0; }

@@ -22,7 +22,7 @@ jobs:
       - name: Test
         run: go test -race ./...
 
-      - name: Build Linux amd64 binary
+      - name: Build static Linux amd64 binary
         env:
           CGO_ENABLED: '0'
           GOOS: linux
@@ -30,6 +30,14 @@ jobs:
         run: |
           mkdir -p dist
           go build -trimpath -o dist/workbuddy .
+
+      - name: Verify static linking and package binary
+        run: |
+          elf_info=$(readelf -lWd dist/workbuddy)
+          if grep -E '^[[:space:]]*INTERP[[:space:]]|\(NEEDED\)' <<< "$elf_info"; then
+            echo "::error::workbuddy requires a dynamic loader or shared library"
+            exit 1
+          fi
           tar -czf dist/workbuddy-linux-amd64.tar.gz -C dist workbuddy
 
       - uses: actions/upload-artifact@v4

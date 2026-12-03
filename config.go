@@ -90,6 +90,9 @@ func parseConfig(values map[string]string) (config, error) {
 	case "", "/", "/login", "/logout", "/style.css":
 		return config{}, errors.New("REDIRECT_URI 需要独立的回调路径")
 	}
+	if cb.Path == "/console" || strings.HasPrefix(cb.Path, "/console/") {
+		return config{}, errors.New("REDIRECT_URI 与 API 测试台路径冲突，请使用独立的回调路径")
+	}
 	c.callback = cb
 	auth := get("AUTHORIZATION_ENDPOINT", "https://www.codebuddy.cn/oauth2")
 	for key, raw := range map[string]string{"AUTHORIZATION_ENDPOINT": auth, "TOKEN_ENDPOINT": c.token, "USERINFO_ENDPOINT": c.userinfo} {

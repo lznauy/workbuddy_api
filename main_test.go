@@ -262,3 +262,14 @@ func TestLoginSurvivesRestart(t *testing.T) {
 		t.Fatal("expired record retained")
 	}
 }
+
+func TestCallbackCannotUseConsoleRoute(t *testing.T) {
+	for _, path := range []string{"/console", "/console/", "/console/oauth/callback"} {
+		if _, err := parseConfig(map[string]string{"REDIRECT_URI": origin + path}); err == nil {
+			t.Errorf("accepted reserved callback path %s", path)
+		}
+	}
+	if _, err := parseConfig(map[string]string{"REDIRECT_URI": origin + "/console-callback"}); err != nil {
+		t.Fatal(err)
+	}
+}

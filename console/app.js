@@ -6,7 +6,7 @@ const element = (tag, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-let catalog = [], active, revision = 0;
+let catalog = [], active;
 const favoriteKey='codebuddy.console.favorite-operations.v1';
 function readFavorites(){
   try {
@@ -173,7 +173,7 @@ function showResult(mode) {
   byId('response-tab').setAttribute('aria-pressed',String(mode === 'send'));
   byId('curl-tab').setAttribute('aria-pressed',String(mode === 'curl'));
   byId('status').textContent = result?.status || (mode === 'send' ? '等待发送请求' : '点击「生成 cURL」查看命令');
-  if(result?.outdated) byId('status').textContent += ' · 上次请求的响应，参数已更改';
+  if(result?.outdated) byId('status').textContent += ' · 参数已更改，此请求使用修改前的参数';
   byId('status').dataset.state = result?.state || '';
   byId('edit-request').hidden=!result;
   byId('output').hidden = tableVisible || !result || result.body === undefined;
@@ -189,7 +189,6 @@ function showResult(mode) {
   byId('copy').textContent = mode === 'curl' ? '复制 cURL' : '复制响应';
 }
 function resetOutput() {
-  revision++;
   results.clear();
   showResult('send');
 }
@@ -425,9 +424,11 @@ const settings = byId('settings');
 let savedSettings = false;
 const picker=byId('credential-picker');
 let currentCredential='';
+let editingCredential='new';
 const cloudForm=byId('cloud-settings');
 const cloudPicker=cloudForm.elements.credentialId;
 let cloudReady=false;
+let editingCloudCredential='new';
 function editCloudCredential(){
   const adding=cloudPicker.value==='new';
   byId('cloud-fields').hidden=!adding;
@@ -438,6 +439,7 @@ function displayCloudSettings(data){
   cloudForm.reset();
   cloudPicker.replaceChildren(...data.credentials.map(c=>new Option(c.label,c.id)),new Option('＋ 添加云凭证','new'));
   cloudPicker.value=data.active || 'new';
+  editingCloudCredential=cloudPicker.value;
   cloudReady=Boolean(data.active);
   editCloudCredential();
   byId('cloud-label').textContent=cloudReady?cloudPicker.selectedOptions[0].textContent:'待配置';
@@ -453,22 +455,26 @@ async function saveCloud(){
     const res=await consoleFetch('/console/settings',{method:'POST',body:values});
     if(!res.ok)throw Error(await res.text());
     displayCloudSettings((await res.json()).cloud);
-  }catch(err){byId('cloud-status').textContent=err.message;}
+  }catch(err){
+    cloudPicker.value=editingCloudCredential;
+    cloudReady=editingCloudCredential!=='new' && byId('session-notice').hidden;
+    byId('cloud-status').textContent=err.message;
+  }
   finally{controls.forEach(c=>c.disabled=false);editCloudCredential();}
 }
 cloudPicker.onchange=()=>{
   cloudReady=false;resetOutput();editCloudCredential();
   if(cloudPicker.value!=='new')saveCloud();
-  else cloudForm.elements.label.focus();
+  else {editingCloudCredential='new';cloudForm.elements.label.focus();}
 };
 cloudForm.onsubmit=e=>{e.preventDefault();saveCloud();};
-function displaySettings(data) {
-  displayCloudSettings(data.cloud);
+function displayEnterpriseSettings(data) {
   currentCredential=data.active || '';
   const items=data.credentials || [];
   const selected=items.find(c=>c.id===currentCredential);
   picker.replaceChildren(...items.map(c=>new Option(c.label+' · '+c.enterpriseId,c.id)),new Option('＋ 添加凭证','new'));
   picker.value=currentCredential || 'new';
+  editingCredential=picker.value;
   settings.elements.label.value=selected?.label || '';
   settings.elements.enterpriseId.value = data.enterpriseId;
   settings.elements.key.value = '';
@@ -479,36 +485,48 @@ function displaySettings(data) {
   byId('config-label').textContent=savedSettings ? (selected?.label || '企业')+' · '+data.enterpriseId : '待配置';
   byId('settings-status').textContent = savedSettings ? '所有接口使用此配置' : '请先保存企业 ID 和 Key';
 }
+function displaySettings(data){
+  displayCloudSettings(data.cloud);
+  displayEnterpriseSettings(data);
+}
 settings.addEventListener('input',event=>{if(event.target===picker)return;savedSettings=false;lookupScope?.abort();resetOutput();byId('settings-status').textContent='有未保存的更改';});
 picker.onchange=()=>{
+  const previouslySaved=savedSettings;
   savedSettings=false;lookupScope?.abort();resetOutput();
   if(picker.value==='new'){
+    editingCredential='new';
     settings.elements.label.value='';settings.elements.key.value='';
     settings.elements.key.required=true;settings.elements.key.placeholder='pt_… 或 ck_…';
     byId('settings-status').textContent='填写名称和 Key，保存后使用新凭证';
     settings.elements.label.focus();return;
   }
-  persistSettings(new URLSearchParams({action:'select',credentialId:picker.value}));
+  persistSettings(new URLSearchParams({action:'select',credentialId:picker.value}),previouslySaved);
 };
 settings.onsubmit=event=>{
   event.preventDefault();
   persistSettings(new URLSearchParams(new FormData(settings)));
 };
-async function persistSettings(values){
+async function persistSettings(values,previouslySaved=false){
   const controls=Array.from(settings.elements);
   controls.forEach(control=>control.disabled=true);
   try{
     const res=await consoleFetch('/console/settings',{method:'POST',body:values});
     if(!res.ok)throw Error(await res.text());
-    displaySettings(await res.json());updateLookups();resetOutput();
-  }catch(err){byId('settings-status').textContent=err.message;}
+    displayEnterpriseSettings(await res.json());updateLookups();resetOutput();
+  }catch(err){
+    if(values.get('action')==='select'){
+      picker.value=editingCredential;
+      savedSettings=previouslySaved && byId('session-notice').hidden;
+      updateLookups();
+    }
+    byId('settings-status').textContent=err.message;
+  }
   finally{controls.forEach(control=>control.disabled=false);}
 };
 form.addEventListener('input',event=>{
   if(!event.target.name)return;
-  revision++;
   const last=results.get('send');
-  if(last?.body!==undefined) last.outdated=true;
+  if(last?.body!==undefined || last?.state==='loading') last.outdated=true;
   else results.delete('send');
   results.delete('curl');
   showResult('send');
@@ -529,13 +547,14 @@ form.onsubmit=async e=>{
   if(!active.action && !savedSettings){byId('config-panel').open=true;byId('settings-status').textContent='请先保存公共配置';settings.elements.enterpriseId.focus();return;}
   const body=form.elements.namedItem('body');
   if(body && (body.required || body.value.trim()) && !validateBody(body,active.schema))return;
-  const version=revision,mode=e.submitter?.dataset.mode||'send';
+  const mode=e.submitter?.dataset.mode||'send';
   const payload=new FormData(form);payload.set('operation',active.id);
   for(const p of active.params.filter(p=>p.schema.type==='array')){
     const k='p.'+p.name, values=String(payload.get(k)||'').split(/\r?\n/).filter(Boolean);
     payload.delete(k);for(const v of values) payload.append(k,v);
   }
-  results.set(mode,{state:'loading',status:mode==='send'?'请求中…':'正在生成 cURL…'});showResult(mode);
+  const pending={state:'loading',status:mode==='send'?'请求中…':'正在生成 cURL…'};
+  results.set(mode,pending);showResult(mode);
   byId('result').scrollIntoView({block:'nearest'});
   const buttons=form.querySelectorAll('button[type=submit]');buttons.forEach(b=>b.disabled=true);
   const trigger=form.querySelector('[data-mode="'+mode+'"]'), normalLabel=trigger.textContent;
@@ -543,11 +562,11 @@ form.onsubmit=async e=>{
   try{
     const res=await consoleFetch('/console/'+mode,{method:'POST',body:payload});
     if(!res.ok)throw Error(await res.text());
-    const result=await res.json();if(version!==revision)return;
+    const result=await res.json();if(results.get(mode)!==pending)return;
     if(mode==='send'){
       let status='HTTP '+result.status+' · '+result.ms+' ms';
       let failed=result.status<200 || result.status>=300;
-      if(result.status===401)status+=' · 企业 API 授权失败，请核对公共配置中的 Key';
+      if(result.status===401)status+=active.action?' · 腾讯云鉴权失败，请核对腾讯云凭证':' · 企业 API 授权失败，请核对公共配置中的 Key';
       let page, rows;
       if(result.truncated)status+=' · 仅显示前 4 MiB';
       else {
@@ -571,13 +590,13 @@ form.onsubmit=async e=>{
           if((active.action || active.method==='GET') && Array.isArray(items) && items.every(row=>row && typeof row==='object' && !Array.isArray(row)))rows=items;
         }
       }
-      results.set(mode,{body:result.body,status,page,rows,state:failed?'error':'success'});
+      results.set(mode,{body:result.body,status,page,rows,outdated:pending.outdated,state:failed?'error':'success'});
     }else{
       results.set(mode,{body:result.curl,status:active.action?'命令已签名，请在 5 分钟内执行；修改请求体后需重新生成。':'命令包含企业 Key。上传文件时，请在文件所在目录运行。'});
     }
     showResult(visible);
   }catch(err){
-    if(version===revision){results.set(mode,{status:err.message,state:'error'});showResult(visible);}
+    if(results.get(mode)===pending){results.set(mode,{status:err.message,state:'error',outdated:pending.outdated});showResult(visible);}
   }
   finally{trigger.removeAttribute('aria-busy');trigger.textContent=normalLabel;buttons.forEach(b=>b.disabled=false);}
 };

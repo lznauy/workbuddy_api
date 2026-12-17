@@ -3,6 +3,7 @@ name: Build Go binary
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -63,3 +64,29 @@ jobs:
           name: ${{ env.ARTIFACT }}
           path: dist/${{ env.ARTIFACT }}.tar.gz
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: workbuddy-*
+          merge-multiple: true
+          path: release
+
+      - name: Create checksums
+        working-directory: release
+        run: sha256sum workbuddy-{darwin,linux}-{amd64,arm64}.tar.gz > SHA256SUMS
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release/workbuddy-*.tar.gz
+            release/SHA256SUMS

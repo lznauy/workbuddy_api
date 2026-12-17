@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,26 +22,44 @@ jobs:
       - name: Test
         run: go test -race ./...
 
-      - name: Build static Linux amd64 binary
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        goos: [linux, darwin]
+        goarch: [amd64, arm64]
+    env:
+      ARTIFACT: workbuddy-${{ matrix.goos }}-${{ matrix.goarch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build binary
         env:
           CGO_ENABLED: '0'
-          GOOS: linux
-          GOARCH: amd64
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
         run: |
           mkdir -p dist
-          go build -trimpath -o dist/workbuddy .
+          go build -trimpath -ldflags="-s -w" -o dist/workbuddy .
 
-      - name: Verify static linking and package binary
+      - name: Verify static linking
+        if: matrix.goos == 'linux'
         run: |
           elf_info=$(readelf -lWd dist/workbuddy)
           if grep -E '^[[:space:]]*INTERP[[:space:]]|\(NEEDED\)' <<< "$elf_info"; then
             echo "::error::workbuddy requires a dynamic loader or shared library"
             exit 1
           fi
-          tar -czf dist/workbuddy-linux-amd64.tar.gz -C dist workbuddy
+
+      - name: Package binary
+        run: tar -czf "dist/${ARTIFACT}.tar.gz" -C dist workbuddy
 
       - uses: actions/upload-artifact@v4
         with:
-          name: workbuddy-linux-amd64
-          path: dist/workbuddy-linux-amd64.tar.gz
+          name: ${{ env.ARTIFACT }}
+          path: dist/${{ env.ARTIFACT }}.tar.gz
           if-no-files-found: error

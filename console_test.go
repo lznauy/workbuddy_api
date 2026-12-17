@@ -45,6 +45,11 @@ func TestAllCatalogOperations(t *testing.T) {
 }
 
 func TestConsoleRunAndCurl(t *testing.T) {
+	t.Run("account", func(t *testing.T) { testConsoleRunAndCurl(t, false) })
+	t.Run("guest", func(t *testing.T) { testConsoleRunAndCurl(t, true) })
+}
+
+func testConsoleRunAndCurl(t *testing.T, guest bool) {
 	target := "https://api.copilot.tencent.com/api/v1/enterprises/123/users?keyword=O%27Brien"
 	calls := 0
 	a := testApp(t, func(w http.ResponseWriter, r *http.Request) {
@@ -56,7 +61,17 @@ func TestConsoleRunAndCurl(t *testing.T) {
 		fmt.Fprint(w, `{"error":"denied","data":{"id":9007199254740993123}}`)
 	})
 	login := httptest.NewRecorder()
-	if err := a.save(login, session{profile: "tester"}, time.Minute); err != nil {
+	if guest {
+		a.clientID, a.secret = "", ""
+		if !strings.Contains(request(a, "GET", "/", "", nil).Body.String(), `action="/guest"`) ||
+			request(a, "POST", "/guest", "https://elsewhere.test", nil).Code != 403 {
+			t.Fatal("invalid guest entry")
+		}
+		login = request(a, "POST", "/guest", origin, nil)
+		if login.Code != 303 || login.Header().Get("Location") != "/console" {
+			t.Fatal("guest redirect failed")
+		}
+	} else if err := a.save(login, session{profile: "tester"}, time.Minute); err != nil {
 		t.Fatal(err)
 	}
 	cookie := login.Result().Cookies()[0]
@@ -105,6 +120,19 @@ func TestConsoleRunAndCurl(t *testing.T) {
 	var resultBody struct{ Body string }
 	if err := json.Unmarshal(res.Body.Bytes(), &resultBody); err != nil || !strings.Contains(resultBody.Body, "\n    \"id\": 9007199254740993123\n") {
 		t.Fatal("response should display indented JSON with the original ID")
+	}
+	if guest {
+		if !strings.Contains(reload.Body.String(), `"guest":true`) || request(a, "GET", "/console", "", cookie).Code != 200 {
+			t.Fatal("guest console unavailable")
+		}
+		other := request(a, "POST", "/guest", origin, nil).Result().Cookies()[0]
+		if !strings.Contains(request(a, "GET", "/console/settings", "", other).Body.String(), `"hasKey":false`) {
+			t.Fatal("guest credentials shared")
+		}
+		exit := request(a, "POST", "/logout", origin, cookie)
+		if exit.Code != 303 || exit.Header().Get("Location") != "/" || run("send", origin, cookie).Code != 401 {
+			t.Fatal("guest session not revoked")
+		}
 	}
 }
 

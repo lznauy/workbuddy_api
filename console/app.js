@@ -486,6 +486,8 @@ function displayEnterpriseSettings(data) {
   byId('settings-status').textContent = savedSettings ? '所有接口使用此配置' : '请先保存企业 ID 和 Key';
 }
 function displaySettings(data){
+  byId('account-link').hidden=!!data.guest;
+  byId('guest-exit').hidden=byId('guest-note').hidden=!data.guest;
   displayCloudSettings(data.cloud);
   displayEnterpriseSettings(data);
 }

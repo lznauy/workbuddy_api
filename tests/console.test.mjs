@@ -13,7 +13,7 @@ const cloudOperation = JSON.parse(asset('cloud.json'))[0];
 function setupFixture(catalogFixture) {
   const json = value => ({ok:true, status:200, json:async () => value});
   const settings = {
-    active: 'one', enterpriseId: '123', hasKey: true,
+    guest: true, active: 'one', enterpriseId: '123', hasKey: true,
     credentials: [{id:'one', label:'First', enterpriseId:'123'}, {id:'two', label:'Second', enterpriseId:'456'}],
     cloud: {active:'cloud-one', credentials:[{id:'cloud-one', label:'已保存'}]}
   };
@@ -38,6 +38,7 @@ async function exerciseConsole() {
     check(predicate(), '界面未进入预期状态');
   }
   await until(() => get('form').elements.namedItem('p.keyword'));
+  check(!get('guest-exit').hidden && !get('guest-note').hidden && get('account-link').hidden, '访客应能返回测试登录');
   const form = get('form');
   const keyword = form.elements.namedItem('p.keyword');
   form.requestSubmit(form.querySelector('[data-mode=send]'));

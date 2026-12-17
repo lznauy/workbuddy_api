@@ -20,11 +20,14 @@ var assets embed.FS
 var page = template.Must(template.ParseFS(assets, "login.html"))
 var beijingTime = time.FixedZone("UTC+8", 8*60*60)
 
+const loginLifetime = 30 * 24 * time.Hour
+
 type session struct {
-	credentials                     credentialSet
-	enterpriseID, enterpriseKey     string
-	state, verifier, token, profile string
-	expires                         time.Time
+	guest                       bool
+	credentials                 credentialSet
+	enterpriseID, enterpriseKey string
+	state, verifier, profile    string
+	expires                     time.Time
 }
 
 type app struct {
@@ -64,10 +67,11 @@ func (a *app) save(w http.ResponseWriter, s session, ttl time.Duration) error {
 		if err := writeLogin(a.storeDir, id, s); err != nil {
 			return err
 		}
+	} else {
+		a.mu.Lock()
+		a.sessions[id] = s
+		a.mu.Unlock()
 	}
-	a.mu.Lock()
-	a.sessions[id] = s
-	a.mu.Unlock()
 	c := a.cookie()
 	c.Value = id
 	c.MaxAge = int(ttl / time.Second)
@@ -117,7 +121,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		render(w, 200, "", s)
-	case r.Method == "POST" && (path == "/login" || path == "/logout"):
+	case r.Method == "POST" && (path == "/login" || path == "/guest" || path == "/logout"):
 		if r.Header.Get("Origin") != origin {
 			render(w, 403, "请从 "+origin+" 打开本应用，并确认 REDIRECT_URI 指向本应用。", session{})
 			return
@@ -133,6 +137,14 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if path == "/logout" {
 			a.clearCookie(w)
 			http.Redirect(w, r, "/", 303)
+			return
+		}
+		if path == "/guest" {
+			if err := a.save(w, session{guest: true}, loginLifetime); err != nil {
+				render(w, 500, "创建访客会话失败。", session{})
+				return
+			}
+			http.Redirect(w, r, "/console", http.StatusSeeOther)
 			return
 		}
 		a.login(w, r)
@@ -194,14 +206,14 @@ func (a *app) finish(w http.ResponseWriter, r *http.Request, id string) {
 		return
 	}
 	log.Print("OAuth：收到回调，已通过 state 校验")
-	user, ttl, err := a.exchange(r.Context(), q.Get("code"), s.verifier)
+	user, err := a.exchange(r.Context(), q.Get("code"), s.verifier)
 	if err != nil {
 		log.Printf("OAuth：%v", err)
 		a.clearCookie(w)
 		render(w, 502, err.Error(), session{})
 		return
 	}
-	if err := a.save(w, user, ttl); err != nil {
+	if err := a.save(w, user, loginLifetime); err != nil {
 		a.clearCookie(w)
 		render(w, 500, "保存登录会话失败，请检查会话目录。", session{})
 		return

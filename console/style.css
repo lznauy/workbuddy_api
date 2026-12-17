@@ -14,6 +14,9 @@ header strong {letter-spacing:-.02em;font-size:18px}
 .product {border-left:1px solid var(--line);padding-left:12px;font-size:14px;color:var(--muted)}
 header a {text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:4px 9px}
 header a {color:inherit;font-size:14px;text-underline-offset:4px}
+#guest-exit button {font-size:14px;white-space:nowrap}
+.guest-note {background:var(--selected);padding:8px clamp(16px,3vw,48px);font-size:14px}
+@media(max-width:420px){.product{display:none}}
 .layout {display:grid;grid-template-columns:clamp(215px,21vw,290px) minmax(0,1fr);max-width:1800px;margin:auto}
 aside {background:var(--sand);color:var(--ink);padding:22px 14px;position:sticky;top:0;height:100dvh;max-height:100vh;overflow:auto;border-right:1px solid var(--line)}
 summary,button {cursor:pointer}

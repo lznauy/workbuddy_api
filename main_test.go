@@ -116,6 +116,7 @@ func TestLoginFlow(t *testing.T) {
 	if len(calls) != 0 {
 		t.Fatal("provider called before validation")
 	}
+	beforeLogin := time.Now()
 	w := request(a, "GET", callback, "", cookie)
 	if w.Code != 303 || w.Header().Get("Location") != "/console" || len(calls) != 2 {
 		t.Fatalf("callback status %d, calls %v", w.Code, calls)
@@ -124,8 +125,16 @@ func TestLoginFlow(t *testing.T) {
 	if console := request(a, "GET", w.Header().Get("Location"), "", auth); console.Code != 200 || !strings.Contains(console.Body.String(), "API 测试台") {
 		t.Fatal("login redirect did not open the authenticated console")
 	}
-	if auth.Value == cookie.Value || auth.MaxAge != 120 {
+	if auth.Value == cookie.Value || auth.MaxAge != 30*24*60*60 {
 		t.Fatal("invalid session rotation or lifetime")
+	}
+	saved, err := readLogin(a.storeDir, auth.Value)
+	if err != nil || saved.expires.Before(beforeLogin.Add(30*24*time.Hour)) || saved.expires.After(time.Now().Add(30*24*time.Hour)) {
+		t.Fatalf("expected a 30-day local session despite a 120-second token, got expiry %v, error %v", saved.expires, err)
+	}
+	raw, err := os.ReadFile(sessionPath(a.storeDir, auth.Value))
+	if err != nil || strings.Contains(string(raw), "test-token") {
+		t.Fatal("invalid stored profile")
 	}
 	if request(a, "GET", callback, "", cookie).Code != 400 {
 		t.Fatal("replay accepted")
@@ -232,7 +241,7 @@ func TestDotEnv(t *testing.T) {
 func TestLoginSurvivesRestart(t *testing.T) {
 	a := testApp(t, nil)
 	w := httptest.NewRecorder()
-	if err := a.save(w, session{profile: "test-user", token: "private-token"}, time.Minute); err != nil {
+	if err := a.save(w, session{profile: "test-user"}, time.Minute); err != nil {
 		t.Fatal(err)
 	}
 	c := w.Result().Cookies()[0]
@@ -240,10 +249,6 @@ func TestLoginSurvivesRestart(t *testing.T) {
 	fresh.storeDir = a.storeDir
 	if !strings.Contains(request(fresh, "GET", "/", "", c).Body.String(), "test-user") {
 		t.Fatal("session lost on restart")
-	}
-	raw, err := os.ReadFile(sessionPath(a.storeDir, c.Value))
-	if err != nil || strings.Contains(string(raw), "private-token") {
-		t.Fatal("invalid stored profile")
 	}
 	if request(fresh, "POST", "/logout", origin, c).Code != 303 || strings.Contains(request(a, "GET", "/", "", c).Body.String(), "test-user") {
 		t.Fatal("logout did not revoke cookie")

@@ -10,6 +10,8 @@ p { color: #6a6257; margin: 0 0 24px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; padding: 16px; border-radius: 8px; background: #f4efe5; }
 button { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; border-radius: 9px; padding: 13px 18px; background: #8a450b; color: white; font: inherit; font-weight: 600; cursor: pointer; }
 button:hover { background: #733908; }
+.guest { margin-top: 12px; color: #733908; background: #f8f6f1; border: 1px solid #e1dbd1; }
+.guest:hover { background: #f4efe5; }
 button:focus-visible { outline: 3px solid #aa590e; outline-offset: 4px; }
 .error { color: #8b352c; background: #fff1ed; padding: 12px; border-radius: 8px; }
 

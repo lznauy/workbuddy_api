@@ -3,7 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>API 测试台 · CodeBuddy</title><link rel="stylesheet" href="/console/style.css">
 <script type="module" src="/console/app.js"></script></head><body>
-<header><div class="brand"><b class="terminal-mark" aria-hidden="true">&gt;_</b><strong>CodeBuddy</strong><span class="product">API 测试台</span></div><a href="/">返回账号 ↗</a></header>
+<header><div class="brand"><b class="terminal-mark" aria-hidden="true">&gt;_</b><strong>CodeBuddy</strong><span class="product">API 测试台</span></div>
+  <a id="account-link" href="/">返回账号 ↗</a>
+  <form id="guest-exit" method="post" action="/logout" hidden><button type="submit">返回测试登录</button></form>
+</header>
+<div class="guest-note" id="guest-note" hidden>访客模式 · API 凭证仅保存在内存中，返回测试登录、会话到期或服务重启后清除。</div>
 <div class="api-tabs" role="tablist" aria-label="API 产品">
   <button type="button" role="tab" id="enterprise-tab" data-family="enterprise" aria-controls="api-panel" aria-selected="true">CodeBuddy 企业管理</button>
   <button type="button" role="tab" id="managed-tab" data-family="managed" aria-controls="api-panel" aria-selected="false" tabindex="-1">WorkBuddy Managed Agents</button>

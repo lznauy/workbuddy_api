@@ -228,15 +228,28 @@ func first(values []string) string {
 	return ""
 }
 
+// Caller holds a.mu. Copy guest slices so requests can use them after unlocking.
+func (a *app) consoleSession(id string) (session, error) {
+	if s := a.sessions[id]; s.guest {
+		if !s.expires.After(time.Now()) {
+			return session{}, nil
+		}
+		s.credentials.Items = slices.Clone(s.credentials.Items)
+		s.credentials.Cloud.Items = slices.Clone(s.credentials.Cloud.Items)
+		return s, nil
+	}
+	return consoleLogin(a.storeDir, id)
+}
+
 func (a *app) console(w http.ResponseWriter, r *http.Request, id string) {
 	a.mu.Lock()
-	s, err := consoleLogin(a.storeDir, id)
+	s, err := a.consoleSession(id)
 	a.mu.Unlock()
 	if err != nil {
 		http.Error(w, "读取本地会话失败", 500)
 		return
 	}
-	if s.profile == "" {
+	if !s.guest && s.profile == "" {
 		if r.Method == http.MethodGet && r.URL.Path == "/console" {
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
@@ -257,8 +270,8 @@ func (a *app) console(w http.ResponseWriter, r *http.Request, id string) {
 			}
 			a.mu.Lock()
 			defer a.mu.Unlock()
-			s, err = consoleLogin(a.storeDir, id)
-			if err != nil || s.profile == "" {
+			s, err = a.consoleSession(id)
+			if err != nil || (!s.guest && s.profile == "") {
 				http.Error(w, "请先登录", 401)
 				return
 			}
@@ -315,7 +328,9 @@ func (a *app) console(w http.ResponseWriter, r *http.Request, id string) {
 					s.useCredential(target)
 				}
 			}
-			if err = saveSettings(a.storeDir, id, s); err != nil {
+			if s.guest {
+				a.sessions[id] = s
+			} else if err = saveSettings(a.storeDir, id, s); err != nil {
 				http.Error(w, "保存配置失败", 500)
 				return
 			}
@@ -328,7 +343,7 @@ func (a *app) console(w http.ResponseWriter, r *http.Request, id string) {
 		for _, c := range s.credentials.Items {
 			items = append(items, map[string]string{"id": c.ID, "label": c.Label, "enterpriseId": c.EnterpriseID})
 		}
-		json.NewEncoder(w).Encode(map[string]any{"cloud": s.credentials.Cloud.public(), "credentials": items, "active": s.credentials.Active, "enterpriseId": s.enterpriseID, "hasKey": s.enterpriseKey != ""})
+		json.NewEncoder(w).Encode(map[string]any{"guest": s.guest, "cloud": s.credentials.Cloud.public(), "credentials": items, "active": s.credentials.Active, "enterpriseId": s.enterpriseID, "hasKey": s.enterpriseKey != ""})
 		return
 	}
 	if r.Method == "GET" {

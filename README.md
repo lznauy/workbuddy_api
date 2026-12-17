@@ -2,12 +2,14 @@
 
 点击 **Login CodeBuddy** 前往 CodeBuddy 授权。授权完成后，浏览器回到本应用，服务端用一次性授权码换取访问令牌，通过用户信息端点读取当前用户的资料，随后自动进入 API 测试台。
 
+也可以点击 **跳过登录，进入 API 测试台**，无需配置 OAuth 即可使用访客模式。调用接口仍需提供对应 API 凭证。访客配置仅保存在当前会话的服务端内存中，与账号配置隔离。点击右上角 **返回测试登录** 会清除访客配置并回到登录页。访客会话最长 30 天，服务重启后失效。
+
 ## 本地运行
 
-1. 安装 Go 1.24 或更高版本。项目自动读取当前目录的 `.env`。首次配置且文件不存在时执行 `cp .env.example .env`，同名环境变量优先。
+1. 安装 Go 1.24 或更高版本。项目自动读取当前目录的 `.env`。首次配置且文件不存在时执行 `cp .env.example .env`，同名环境变量优先。使用访客模式可跳至第 4 步。
 2. 在本机的 `.env` 中填写自己的 `CLIENT_ID` 和 `CLIENT_SECRET`。
 3. 在 CodeBuddy 应用后台把重定向 URI 登记为 `http://127.0.0.1:3000/oauth/callback`，与 `REDIRECT_URI` 完全一致。
-4. 在项目目录执行 `go run .`，打开 <http://127.0.0.1:3000>，点击 **Login CodeBuddy**。首次运行会下载 Markdown 渲染依赖，按 Ctrl+C 可停止服务。
+4. 在项目目录执行 `go run .`，打开 <http://127.0.0.1:3000>，选择登录或跳过登录。首次运行会下载 Markdown 渲染依赖，按 Ctrl+C 可停止服务。
 
 ## 端点配置
 
@@ -19,7 +21,7 @@
 | TOKEN_ENDPOINT | `https://www.codebuddy.cn/oauth2/token` | `https://copilot.tencent.com/oauth2/token` |
 | USERINFO_ENDPOINT | `https://www.codebuddy.cn/oauth2/userinfo` | `https://copilot.tencent.com/oauth2/userinfo` |
 
-客户端请求 `openid` 范围，校验当前浏览器会话的一次性 `state`，并发送 PKCE S256 参数。服务端以表单方式调用令牌端点，再用 Bearer 令牌 POST 到用户信息端点。浏览器只接收会话 Cookie 和用户资料。已登录会话的用户资料和绝对到期时间保存在项目的 `.sessions/` 私有目录中。在同一项目目录重启后，原浏览器可继续使用未过期的会话，最长一小时。退出登录会删除对应记录。访问令牌和进行中的授权请求仅保存在内存中。
+客户端请求 `openid` 范围，校验当前浏览器会话的一次性 `state`，并发送 PKCE S256 参数。服务端以表单方式调用令牌端点，再用 Bearer 令牌 POST 到用户信息端点。浏览器只接收会话 Cookie 和用户资料。已登录会话的用户资料和绝对到期时间保存在项目的 `.sessions/` 私有目录中。在同一项目目录重启后，原浏览器可继续使用未过期的会话。本地会话自登录成功起固定有效 30 天，访问不会续期。退出登录会删除对应记录。CodeBuddy 访问令牌仅用于登录时获取用户资料，其有效期不变，令牌不会保存在会话中。进行中的授权请求仅保存在内存中，有效期为 10 分钟。
 
 执行 `go test ./...` 可使用模拟的 CodeBuddy 端点验证流程，无需真实密钥。
 

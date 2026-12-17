@@ -87,7 +87,7 @@ func parseConfig(values map[string]string) (config, error) {
 		return config{}, errors.New("REDIRECT_URI 应指向本应用的 HTTPS 或本机 HTTP 回调地址")
 	}
 	switch cb.Path {
-	case "", "/", "/login", "/logout", "/style.css":
+	case "", "/", "/login", "/guest", "/logout", "/style.css":
 		return config{}, errors.New("REDIRECT_URI 需要独立的回调路径")
 	}
 	if cb.Path == "/console" || strings.HasPrefix(cb.Path, "/console/") {
